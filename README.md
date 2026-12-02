@@ -50,6 +50,8 @@ Python + clang/lld cross-compiler, no hardware, no libc.
 3. Estimated CPI is 1.2-1.7 under the default model (1 cycle + load-use 1, taken branch 2, mul +2, div +19).
 4. **Tiny caches are expensive:** with 64 B instruction and data caches the 10x10 matmul needs 4.2x the cycles of an ideal memory (30,413 vs 7,283); at 1 KiB it is 1.16x. The sieve kernel (byte array) is still 1.32x at 1 KiB and needs 4 KiB to get within 3% (1.03x).
 
+**Compiler dependence.** The checked-in CSV is the source of these numbers. LLVM code generation changes between releases, so a different clang version can shift absolute instruction and cycle counts even when the checksums are identical; compare rows produced by one compiler build. The stable claims are checksum equality and the relative ordering within a run.
+
 ## Limitations
 * The cycle numbers come from an *assumed* in-order model; they are not calibrated to any real core. Use them for relative comparisons only.
 * No CSRs, interrupts, atomics (A) or compressed (C) extension; user-mode only. The official `riscv-tests` suite was not available offline, so conformance is established by the differential tests above, not by that suite.
