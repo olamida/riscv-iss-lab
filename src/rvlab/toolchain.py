@@ -17,9 +17,10 @@ def build_elf(c_files: List[str], opt: str = "-O2", march: str = "rv32im", out_d
     out_dir = out_dir or tempfile.mkdtemp(prefix="rvlab_")
     elf = os.path.join(out_dir, "prog.elf")
     binp = os.path.join(out_dir, "prog.bin")
-    # lld on Windows defaults to a PE image base of 0x10000, which conflicts with
-    # the linker script's code-at-0 layout. On ELF hosts no such flag is needed.
-    image_base = ["-Wl,--image-base=0"] if os.name == "nt" else []
+    # lld defaults to an image base of 0x10000 on some hosts (Windows PE and
+    # recent ELF lld releases), which conflicts with the code-at-0 layout.
+    # Pin it to zero on every host so the same command works in CI and locally.
+    image_base = ["-Wl,--image-base=0"]
     cmd = ["clang", "--target=riscv32", f"-march={march}", "-mabi=ilp32", opt, "-ffreestanding", "-fno-builtin",
            "-nostdlib", "-fuse-ld=lld", "-Wl,-Ttext=0,--no-relax,-e,_start", "-Wl,-z,norelro", *image_base,
            os.path.join(ROOT, "c", "crt0.S"), *c_files, *(extra or []), "-o", elf]
